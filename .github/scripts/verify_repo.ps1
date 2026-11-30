@@ -85,8 +85,8 @@ $aslPath = Join-Path $RepoRoot "scripts\FarLoneSails.asl"
 if (Test-Path -LiteralPath $aslPath) {
     $aslText = Get-Content -LiteralPath $aslPath -Raw -Encoding UTF8
 
-    if ($aslText -match '(?i)[A-Z]:\\Users\\') {
-        Add-Failure "scripts/FarLoneSails.asl contains a local user path (C:\Users\...)"
+    if ($aslText -match '(?i)[A-Z]:\\') {
+        Add-Failure "scripts/FarLoneSails.asl contains a hardcoded Windows drive path"
     }
 
     $m = [regex]::Match($aslText, 'vars\.splitPos\s*=\s*new\s+float\[\]\s*\{([\s\S]*?)\};')

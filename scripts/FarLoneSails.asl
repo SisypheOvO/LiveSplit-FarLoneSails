@@ -29,8 +29,6 @@
 // sg_<x>.fb (Splits 1..36), plus End (Split 37) via ending lock/credits.
 //
 // TODO:
-//   * Replace the hardcoded Steam path for FAROverlay.log with a dynamic
-//     game-directory path (or disable debug file logging by default).
 //   * Pause the timer (via isLoading / pause detection) while the game is paused.
 //   * Support starting/practice from a loaded save: detect save-load start
 //     and sync LiveSplit's current split index to the corresponding checkpoint.
@@ -40,24 +38,30 @@ state("FarLoneSails", "FarLoneSails.exe") {
 }
 
 startup {
+    settings.Add("debugLog", false, "Write debug log (FAROverlay.log next to game executable)");
     print("FAR Lone Sails splitter loaded");
-    try {
-        // TODO: Avoid hardcoded Steam path here too (see header TODO).
-        System.IO.File.AppendAllText(
-            @"C:\Program Files (x86)\Steam\steamapps\common\FAR Lone Sails\Game\FAROverlay.log",
-            "[" + DateTime.Now.ToString("HH:mm:ss") + "] startup ok" + Environment.NewLine);
-    } catch { }
 }
 
 init {
     // 100 Hz polling for responsive start and split detection.
     refreshRate = 100;
 
-    // Log file next to the game; used because ASL print() output is invisible.
-    // TODO: Derive from modules.First().FileName or disable debug logging.
-    vars.log = @"C:\Program Files (x86)\Steam\steamapps\common\FAR Lone Sails\Game\FAROverlay.log";
-
-    vars.gameAsmBase     = 0L;    // cached GameAssembly.dll base address
+    // Optional log file next to the game executable; used because ASL print()
+    // output is invisible unless DebugView is attached.
+    vars.log         = "";
+    vars.gameAsmBase = 0L;    // cached GameAssembly.dll base address
+    vars.writeLog = (Action<string>)(msg => {
+        bool enabled = false;
+        try { enabled = (bool)settings["debugLog"]; } catch { }
+        string logPath = (string)vars.log;
+        if (enabled && !string.IsNullOrEmpty(logPath)) {
+            try {
+                File.AppendAllText(
+                    logPath,
+                    "[" + DateTime.Now.ToString("HH:mm:ss") + "] " + msg + Environment.NewLine);
+            } catch { }
+        }
+    });
     vars.introPtr        = 0L;    // UIScreenIntro instance (0 = scene not loaded)
     vars.runSeen         = false; // this instance showed isRunning == 1
     vars.armed           = false; // cinematic started, waiting for the unlock
@@ -174,17 +178,27 @@ init {
         }
     });
 
-    try {
-        Process proc = game;
+    vars.resolveProcessPaths = (Action<Process>)(proc => {
         if (proc != null) {
-            var mod = proc.ModulesWow64Safe()
-                          .FirstOrDefault(m => m.ModuleName.ToLower() == "gameassembly.dll");
-            if (mod != null) {
-                vars.gameAsmBase = (long)mod.BaseAddress;
-                print("GameAssembly.dll resolved");
-            }
+            try {
+                var mods = proc.ModulesWow64Safe();
+                if (mods != null) {
+                    if (string.IsNullOrEmpty((string)vars.log) && mods.Length > 0 && !string.IsNullOrEmpty(mods[0].FileName)) {
+                        vars.log = Path.Combine(Path.GetDirectoryName(mods[0].FileName), "FAROverlay.log");
+                    }
+                    if ((long)vars.gameAsmBase == 0L) {
+                        var mod = mods.FirstOrDefault(m => m.ModuleName.ToLower() == "gameassembly.dll");
+                        if (mod != null) {
+                            vars.gameAsmBase = (long)mod.BaseAddress;
+                            print("GameAssembly.dll resolved");
+                        }
+                    }
+                }
+            } catch { }
         }
-    } catch { }
+    });
+
+    ((Action<Process>)vars.resolveProcessPaths)(game);
 }
 
 start {
@@ -202,11 +216,8 @@ start {
     vars.endLockTicks    = 0;
 
     print("run started (new game, nextSplit=0)");
-    try {
-        System.IO.File.AppendAllText(
-            (string)vars.log,
-            "[" + DateTime.Now.ToString("HH:mm:ss") + "] START nextSplit=0" + Environment.NewLine);
-    } catch { }
+    var writeLog = (Action<string>)vars.writeLog;
+    writeLog("START nextSplit=0");
     return true;
 }
 
@@ -215,15 +226,14 @@ update {
 
     Process proc = game;
     TimerPhase phase = timer.CurrentPhase;
+    var writeLog = (Action<string>)vars.writeLog;
 
     try {
         long baseAddr = (long)vars.gameAsmBase;
-        if (baseAddr == 0L) {
-            var mod = proc.ModulesWow64Safe()
-                          .FirstOrDefault(m => m.ModuleName.ToLower() == "gameassembly.dll");
-            if (mod == null) return true;
-            baseAddr = (long)mod.BaseAddress;
-            vars.gameAsmBase = baseAddr;
+        if (baseAddr == 0L || string.IsNullOrEmpty((string)vars.log)) {
+            ((Action<Process>)vars.resolveProcessPaths)(proc);
+            baseAddr = (long)vars.gameAsmBase;
+            if (baseAddr == 0L) return true;
         }
 
         // If the timer is already running or paused (e.g. manual start, or
@@ -252,11 +262,7 @@ update {
             vars.armed        = false;
             vars.endLockTicks = 0;
 
-            try {
-                System.IO.File.AppendAllText(
-                    (string)vars.log,
-                    "[" + DateTime.Now.ToString("HH:mm:ss") + "] MIDRUN SYNC vehX=" + curX.ToString("F2") + " nextSplit=" + n + Environment.NewLine);
-            } catch { }
+            writeLog("MIDRUN SYNC vehX=" + curX.ToString("F2") + " nextSplit=" + n);
             return true;
         }
 
@@ -304,7 +310,7 @@ update {
         } else if (running == 0 && runSeen && !armed) {
             armed = true;
             print("cinematic started");
-            try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] cinematic started" + Environment.NewLine); } catch { }
+            writeLog("cinematic started");
         }
         vars.introPtr = introPtr;
         vars.runSeen  = runSeen;
@@ -319,7 +325,7 @@ update {
             armed = false;
             vars.pendingStart = true;
             print("cinematic finished");
-            try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] cinematic finished (pendingStart)" + Environment.NewLine); } catch { }
+            writeLog("cinematic finished (pendingStart)");
         }
 
         vars.prevLocked = (int)locked;
@@ -332,6 +338,7 @@ split {
     if (game == null) return false;
     if (!(bool)vars.started) return false;
     Process proc = game;
+    var writeLog = (Action<string>)vars.writeLog;
     try {
         long baseAddr = (long)vars.gameAsmBase;
         if (baseAddr == 0L) return false;
@@ -350,7 +357,7 @@ split {
             byte crRun = 0;
             if (credits != IntPtr.Zero && proc.ReadValue<byte>(credits + 0x44, out crRun) && crRun == 1) {
                 vars.nextSplit = table.Length + 1;
-                try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] SPLIT 37 End (credits)" + Environment.NewLine); } catch { }
+                writeLog("SPLIT 37 End (credits)");
                 return true;
             }
 
@@ -365,7 +372,7 @@ split {
                 vars.endLockTicks = ticks;
                 if (ticks >= 3) {
                     vars.nextSplit = table.Length + 1;
-                    try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] SPLIT 37 End (cutscene)" + Environment.NewLine); } catch { }
+                    writeLog("SPLIT 37 End (cutscene)");
                     return true;
                 }
             }
@@ -383,7 +390,7 @@ split {
             vars.needStartAnchor = false;
             vars.prevX           = curX;
             vars.havePrevX       = true;
-            try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] ANCHOR vehX=" + curX.ToString("F2") + Environment.NewLine); } catch { }
+            writeLog("ANCHOR vehX=" + curX.ToString("F2"));
             return false;
         }
 
@@ -405,7 +412,7 @@ split {
             n++;
             vars.nextSplit = n;
             print("split " + fired + " at vehX=" + curX);
-            try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] SPLIT " + fired + " vehX=" + curX.ToString("F2") + " nextSplit=" + n + Environment.NewLine); } catch { }
+            writeLog("SPLIT " + fired + " vehX=" + curX.ToString("F2") + " nextSplit=" + n);
             return true;
         }
     } catch { }
@@ -423,11 +430,10 @@ onReset {
     vars.needStartAnchor = false;
     vars.prevX           = 0.0f;
     vars.endLockTicks    = 0;
-    try {
-        System.IO.File.AppendAllText(
-            (string)vars.log,
-            "[" + DateTime.Now.ToString("HH:mm:ss") + "] onReset" + Environment.NewLine);
-    } catch { }
+    var dict = vars as IDictionary<string, object>;
+    if (dict != null && dict.ContainsKey("writeLog")) {
+        ((Action<string>)dict["writeLog"])("onReset");
+    }
 }
 
 exit {
