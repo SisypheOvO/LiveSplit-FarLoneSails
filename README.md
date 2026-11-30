@@ -1,3 +1,6 @@
+<!-- markdownlint-disable MD033 MD041 -->
+<img src="assets/FarLoneSails.ico" alt="FAR: Lone Sails" width="68" align="left" />
+
 # LiveSplit-FarLoneSails
 
 LiveSplit auto splitter, layout, and split template for **FAR: Lone Sails** (Steam, PC, Unity IL2CPP x64).
