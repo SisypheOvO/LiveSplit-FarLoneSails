@@ -25,14 +25,15 @@
 //       +0x40 -> node index
 //   GameAssembly.dll + 0x10AFD70 -> InputHandler (+0xB8 -> +0x21 isLocked)
 //
-// Splits use live Vehicle world X (crossing the 28 route coordinates from
-// sg_<x>.fb) instead of SaveManager.latestSavePoint, because latestSavePoint
-// is not cleared on New Game when prior save files are kept on disk.
+// Splits use live Vehicle world X across all 36 checkpoint coordinates from
+// sg_<x>.fb (Splits 1..36), plus End (Split 37) via ending lock/credits.
 //
 // TODO:
 //   * Replace the hardcoded Steam path for FAROverlay.log with a dynamic
 //     game-directory path (or disable debug file logging by default).
 //   * Pause the timer (via isLoading / pause detection) while the game is paused.
+//   * Support starting/practice from a loaded save: detect save-load start
+//     and sync LiveSplit's current split index to the corresponding checkpoint.
 // ---------------------------------------------------------------------------
 
 state("FarLoneSails", "FarLoneSails.exe") {
@@ -67,39 +68,47 @@ init {
     vars.needStartAnchor = false;
     vars.prevX           = 0.0f;
     vars.nextSplit       = 0;
+    vars.endLockTicks    = 0;
 
-    // World X thresholds matching the 28 splits in FAR Lone Sails Any% [Post Speed Patch].
-    // Derived from the game's checkpoint coordinates (sg_<x>.fb); the final split
-    // uses 18720.0f (vehicle arrives at ~18721.81) with creditsScreen.isRunning fallback.
+    // World X thresholds for all 36 built-in checkpoints (sg_<x>.fb).
+    // Split 37 (The End) fires after checkpoint 36 when the ending locks input or credits start.
     vars.splitPos = new float[] {
-        -17907.20f,   //  1 Vehicle Start
-        -16480.30f,   //  2 Uphill Boost
-        -15502.30f,   //  3 Sails Module
-        -15196.80f,   //  4 Turbine
-        -13661.60f,   //  5 Bridge
-        -12642.20f,   //  6 Lightning Bolt
-        -11474.00f,   //  7 Repair Module
-        -10590.60f,   //  8 Radio Tower
-         -9896.80f,   //  9 Enter Workshop
-         -9609.20f,   // 10 Windmill
-         -8900.70f,   // 11 Submarine
-         -8223.30f,   // 12 Crane Ride
-         -6318.00f,   // 13 Break Our Past
-         -5625.80f,   // 14 Boat Start
-         -5304.30f,   // 15 Boat End
-         -4383.20f,   // 16 New Wheels
-         -3370.61f,   // 17 Sail Boat Start
-         -2811.10f,   // 18 Top of the Hill
-         -1509.80f,   // 19 Train Elevator
-         -1074.50f,   // 20 Enter Train Station
-           -29.30f,   // 21 Exit Train Station
-           871.40f,   // 22 Enter Walker
-          1385.90f,   // 23 Walker: 1st Button
-          1703.50f,   // 24 Walker: 2nd Button
-          2600.50f,   // 25 Walker: Last Button
-          5182.50f,   // 26 Exit Walker
-          5584.70f,   // 27 Broken
-         18720.00f    // 28 End
+        -17907.20f,   //  1 [0]  Hi Okomotive
+        -16480.30f,   //  2 [1]  Uphill
+        -15502.30f,   //  3 [2]  Module: Sails
+        -15196.80f,   //  4 [3]  Snowfield
+        -13661.60f,   //  5 [4]  Turbine
+        -12642.20f,   //  6 [5]  Bridge
+        -11474.00f,   //  7 [6]  Storm
+        -10590.60f,   //  8 [7]  Lightning
+         -9896.80f,   //  9 [8]  Module: Repair - Enter
+         -9609.20f,   // 10 [9]  Module: Repair - Leave
+         -8900.70f,   // 11 [10] Radio Tower - Enter
+         -8223.30f,   // 12 [11] Radio Tower - Leave
+         -6318.00f,   // 13 [12] Sunrise
+         -5625.80f,   // 14 [13] Module: Pickup - Enter
+         -5304.30f,   // 15 [14] Module: Pickup - Leave
+         -4383.20f,   // 16 [15] Village
+         -3370.61f,   // 17 [16] Village - Deserted
+         -2811.10f,   // 18 [17] Windmill
+         -1509.80f,   // 19 [18] Submarine - Enter
+         -1074.50f,   // 20 [19] Submarine - Leave
+           -29.30f,   // 21 [20] The Factory
+           871.40f,   // 22 [21] Stern-wheeler
+          1385.90f,   // 23 [22] New Wheels - Enter
+          1703.50f,   // 24 [23] New Wheels - Leave
+          2600.50f,   // 25 [24] Sail Boat
+          5182.50f,   // 26 [25] Massive Shipwreck
+          5584.70f,   // 27 [26] Rain
+          6665.20f,   // 28 [27] Elevator - Bottom
+          6991.80f,   // 29 [28] Elevator - Top
+          7933.30f,   // 30 [29] Sunrise 2, Snowfield 2, Wind
+         10309.90f,   // 31 [30] Snow Falls
+         11184.00f,   // 32 [31] Train Elevator
+         13239.30f,   // 33 [32] Railroad
+         14394.10f,   // 34 [33] Landcruiser
+         16531.50f,   // 35 [34] Volcano
+         18720.00f    // 36 [35] Fracture
     };
 
     // Shared helper to compute Vehicle.pivot world X from Unity's TransformHierarchy.
@@ -190,6 +199,7 @@ start {
     vars.havePrevX       = false;
     vars.needStartAnchor = true;
     vars.prevX           = 0.0f;
+    vars.endLockTicks    = 0;
 
     print("run started (new game, nextSplit=0)");
     try {
@@ -240,6 +250,7 @@ update {
             vars.started      = true;
             vars.pendingStart = false;
             vars.armed        = false;
+            vars.endLockTicks = 0;
 
             try {
                 System.IO.File.AppendAllText(
@@ -327,24 +338,43 @@ split {
 
         float[] table = (float[])vars.splitPos;
         int n = (int)vars.nextSplit;
-        if (n >= table.Length) return false;
+        if (n > table.Length) return false;
 
-        var readVehX = (Func<Process, long, float>)vars.readVehicleX;
-        float curX = readVehX(proc, baseAddr);
-
-        // Final split fallback: if creditsScreen starts running, finish End split.
-        if (n == table.Length - 1) {
+        // Split 37 (The End): after all 36 checkpoints have fired, trigger on ending
+        // cutscene input-lock (isLocked==1 && menuOn==0 for 3 ticks) or creditsScreen.
+        if (n == table.Length) {
             IntPtr cls = proc.ReadPointer((IntPtr)(baseAddr + 0x10AFAB8));
             IntPtr sf  = (cls != IntPtr.Zero) ? proc.ReadPointer(cls + 0xB8) : IntPtr.Zero;
             IntPtr uiMgr = (sf != IntPtr.Zero) ? proc.ReadPointer(sf + 0x40) : IntPtr.Zero;
             IntPtr credits = (uiMgr != IntPtr.Zero) ? proc.ReadPointer(uiMgr + 0x40) : IntPtr.Zero;
             byte crRun = 0;
             if (credits != IntPtr.Zero && proc.ReadValue<byte>(credits + 0x44, out crRun) && crRun == 1) {
-                vars.nextSplit = table.Length;
-                try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] SPLIT " + table.Length + " (credits)" + Environment.NewLine); } catch { }
+                vars.nextSplit = table.Length + 1;
+                try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] SPLIT 37 End (credits)" + Environment.NewLine); } catch { }
                 return true;
             }
+
+            IntPtr inpCls = proc.ReadPointer((IntPtr)(baseAddr + 0x10AFD70));
+            IntPtr inpF   = (inpCls != IntPtr.Zero) ? proc.ReadPointer(inpCls + 0xB8) : IntPtr.Zero;
+            byte locked = 0, menuOn = 0;
+            if (inpF != IntPtr.Zero &&
+                proc.ReadValue<byte>(inpF + 0x21, out locked) &&
+                proc.ReadValue<byte>(inpF + 0x22, out menuOn)) {
+                int ticks = (int)vars.endLockTicks;
+                ticks = (locked == 1 && menuOn == 0) ? (ticks + 1) : 0;
+                vars.endLockTicks = ticks;
+                if (ticks >= 3) {
+                    vars.nextSplit = table.Length + 1;
+                    try { System.IO.File.AppendAllText((string)vars.log, "[" + DateTime.Now.ToString("HH:mm:ss") + "] SPLIT 37 End (cutscene)" + Environment.NewLine); } catch { }
+                    return true;
+                }
+            }
+            return false;
         }
+
+        var readVehX = (Func<Process, long, float>)vars.readVehicleX;
+        float curX = readVehX(proc, baseAddr);
+
         if (float.IsNaN(curX)) return false;
 
         // Wait until Vehicle leaves Base origin (0,0,0) in a new game before tracking crossings.
@@ -392,6 +422,7 @@ onReset {
     vars.havePrevX       = false;
     vars.needStartAnchor = false;
     vars.prevX           = 0.0f;
+    vars.endLockTicks    = 0;
     try {
         System.IO.File.AppendAllText(
             (string)vars.log,

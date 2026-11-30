@@ -9,7 +9,7 @@ LiveSplit auto splitter, layout, and split template for **FAR: Lone Sails** (Ste
 
 - `scripts/FarLoneSails.asl` — LiveSplit Scriptable Auto Splitter (`FarLoneSails.exe` / `GameAssembly.dll`) for automatic run start and split progression.
 - `config/FarLoneSails.lsl` — LiveSplit layout configured with the Scriptable Auto Splitter component.
-- `config/FAR Lone Sails - Any% [Post Speed Patch].lss` — Split template for `Any% [Post Speed Patch]` (31 segments).
+- `config/FAR Lone Sails - Any% [Post Speed Patch].lss` — Split template for `Any% [Post Speed Patch]` (37 segments).
 - `assets/FarLoneSails.ico` — Game icon file for LiveSplit / shortcuts.
 
 ## Setup

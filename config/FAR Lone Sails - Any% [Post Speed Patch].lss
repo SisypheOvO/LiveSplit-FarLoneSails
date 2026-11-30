@@ -72,7 +72,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>The Bridge</Name>
+      <Name>Bridge</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -127,7 +127,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Radio Tower</Name>
+      <Name>Radio Tower - Enter</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -138,7 +138,52 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Module: Pickup</Name>
+      <Name>Radio Tower - Leave</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Sunrise</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Module: Pickup - Enter</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Module: Pickup - Leave</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Village</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Village - Deserted</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -156,7 +201,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Submarine</Name>
+      <Name>Submarine - Enter</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -165,7 +210,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Crane Ride</Name>
+      <Name>Submarine - Leave</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -174,7 +219,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Break Our Past</Name>
+      <Name>The Factory</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -183,7 +228,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Boat Start</Name>
+      <Name>Stern-wheeler</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -192,7 +237,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Boat End</Name>
+      <Name>New Wheels - Enter</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -201,7 +246,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>New Wheels</Name>
+      <Name>New Wheels - Leave</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -210,7 +255,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Sail Boat Start</Name>
+      <Name>Sail Boat</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -219,7 +264,52 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Top of the Hill</Name>
+      <Name>Massive Shipwreck</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Rain</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Elevator - Bottom</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Elevator - Top</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Sunrise 2, Snowfield 2, Wind</Name>
+      <Icon />
+      <SplitTimes>
+        <SplitTime name="Personal Best" />
+      </SplitTimes>
+      <BestSegmentTime />
+      <SegmentHistory />
+    </Segment>
+    <Segment>
+      <Name>Snow Falls</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -237,7 +327,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Enter Train Station</Name>
+      <Name>Railroad</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -246,7 +336,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Exit Train Station</Name>
+      <Name>Landcruiser</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -255,7 +345,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Enter Walker</Name>
+      <Name>Volcano</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -264,7 +354,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Walker: 1st Button</Name>
+      <Name>Fracture</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
@@ -273,43 +363,7 @@
       <SegmentHistory />
     </Segment>
     <Segment>
-      <Name>Walker: 2nd Button</Name>
-      <Icon />
-      <SplitTimes>
-        <SplitTime name="Personal Best" />
-      </SplitTimes>
-      <BestSegmentTime />
-      <SegmentHistory />
-    </Segment>
-    <Segment>
-      <Name>Walker: Last Button</Name>
-      <Icon />
-      <SplitTimes>
-        <SplitTime name="Personal Best" />
-      </SplitTimes>
-      <BestSegmentTime />
-      <SegmentHistory />
-    </Segment>
-    <Segment>
-      <Name>Exit Walker</Name>
-      <Icon />
-      <SplitTimes>
-        <SplitTime name="Personal Best" />
-      </SplitTimes>
-      <BestSegmentTime />
-      <SegmentHistory />
-    </Segment>
-    <Segment>
-      <Name>Broken</Name>
-      <Icon />
-      <SplitTimes>
-        <SplitTime name="Personal Best" />
-      </SplitTimes>
-      <BestSegmentTime />
-      <SegmentHistory />
-    </Segment>
-    <Segment>
-      <Name>End</Name>
+      <Name>The End</Name>
       <Icon />
       <SplitTimes>
         <SplitTime name="Personal Best" />
